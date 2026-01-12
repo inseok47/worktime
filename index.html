@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="근무시간표">
+    <title>주 단위 근무시간표</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-bottom: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 20px;
+            padding-bottom: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.75em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .total-hours {
+            color: #28a745;
+        }
+
+        .remaining-hours {
+            color: #ffc107;
+        }
+
+        .deficit-hours {
+            color: #dc3545;
+        }
+
+        .day-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .day-label {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .daily-hours {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1em;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .status-row {
+            margin-bottom: 12px;
+        }
+
+        .status-row select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #333;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .status-row select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .time-group label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-display {
+            font-size: 0.9em;
+            color: #667eea;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .clear-btn {
+            background: #dc3545;
+        }
+
+        .instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 0.85em;
+        }
+
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .instructions ul {
+            margin-left: 18px;
+            color: #555;
+        }
+
+        .instructions li {
+            margin: 4px 0;
+        }
+
+        /* 데스크톱 스타일 */
+        @media (min-width: 768px) {
+            .container {
+                padding: 30px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .summary {
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .summary-value {
+                font-size: 1.8em;
+            }
+
+            .day-card {
+                padding: 20px;
+            }
+
+            button:hover {
+                background: #5568d3;
+            }
+
+            .clear-btn:hover {
+                background: #c82333;
+            }
+        }
+
+        /* 매우 작은 화면 */
+        @media (max-width: 360px) {
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-value {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 주 단위 근무시간표</h1>
+        
+        <div class="instructions">
+            <h3>💡 사용 방법</h3>
+            <ul>
+                <li>네 자리 숫자로 입력 (예: 0900, 1800)</li>
+                <li>입력하면 자동으로 계산됩니다</li>
+                <li>주 40시간 기준으로 부족한 시간 표시</li>
+            </ul>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-label">총 근무시간</div>
+                <div class="summary-value total-hours" id="totalHours">0시간 0분</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">목표 시간</div>
+                <div class="summary-value">40시간</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label" id="remainingLabel">부족한 시간</div>
+                <div class="summary-value" id="remainingHours">40시간 0분</div>
+            </div>
+        </div>
+
+        <div id="scheduleTable">
+            <div class="day-card">
+                <div class="day-header">
+                    <span class="day-label">월요일</span>
+                    <span class="daily-hours" id="mon-hours">0시간 0분</span>
+                </div>
+                <div class="status-row">
+                    <select class="day-status" data-day="mon">
+                        <option value="normal">일반</option>
+                        <option value="amHalf">오전 반차 (4시간)</option>
+                        <option value="pmHalf">오후 반차 (4시간)</option>
+                        <option value="annual">연차 (08:00~17:00)</option>
+                    </select>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label>출근시간</label>
+                        <input type="text" class="start-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="mon">
+                        <div class="time-display" id="mon-start-display"></div>
+                    </div>
+                    <div class="time-group">
+                        <label>퇴근시간</label>
+                        <input type="text" class="end-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="mon">
+                        <div class="time-display" id="mon-end-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-card">
+                <div class="day-header">
+                    <span class="day-label">화요일</span>
+                    <span class="daily-hours" id="tue-hours">0시간 0분</span>
+                </div>
+                <div class="status-row">
+                    <select class="day-status" data-day="tue">
+                        <option value="normal">일반</option>
+                        <option value="amHalf">오전 반차 (4시간)</option>
+                        <option value="pmHalf">오후 반차 (4시간)</option>
+                        <option value="annual">연차 (08:00~17:00)</option>
+                    </select>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label>출근시간</label>
+                        <input type="text" class="start-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="tue">
+                        <div class="time-display" id="tue-start-display"></div>
+                    </div>
+                    <div class="time-group">
+                        <label>퇴근시간</label>
+                        <input type="text" class="end-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="tue">
+                        <div class="time-display" id="tue-end-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-card">
+                <div class="day-header">
+                    <span class="day-label">수요일</span>
+                    <span class="daily-hours" id="wed-hours">0시간 0분</span>
+                </div>
+                <div class="status-row">
+                    <select class="day-status" data-day="wed">
+                        <option value="normal">일반</option>
+                        <option value="amHalf">오전 반차 (4시간)</option>
+                        <option value="pmHalf">오후 반차 (4시간)</option>
+                        <option value="annual">연차 (08:00~17:00)</option>
+                    </select>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label>출근시간</label>
+                        <input type="text" class="start-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="wed">
+                        <div class="time-display" id="wed-start-display"></div>
+                    </div>
+                    <div class="time-group">
+                        <label>퇴근시간</label>
+                        <input type="text" class="end-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="wed">
+                        <div class="time-display" id="wed-end-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-card">
+                <div class="day-header">
+                    <span class="day-label">목요일</span>
+                    <span class="daily-hours" id="thu-hours">0시간 0분</span>
+                </div>
+                <div class="status-row">
+                    <select class="day-status" data-day="thu">
+                        <option value="normal">일반</option>
+                        <option value="amHalf">오전 반차 (4시간)</option>
+                        <option value="pmHalf">오후 반차 (4시간)</option>
+                        <option value="annual">연차 (08:00~17:00)</option>
+                    </select>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label>출근시간</label>
+                        <input type="text" class="start-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="thu">
+                        <div class="time-display" id="thu-start-display"></div>
+                    </div>
+                    <div class="time-group">
+                        <label>퇴근시간</label>
+                        <input type="text" class="end-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="thu">
+                        <div class="time-display" id="thu-end-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="day-card">
+                <div class="day-header">
+                    <span class="day-label">금요일</span>
+                    <span class="daily-hours" id="fri-hours">0시간 0분</span>
+                </div>
+                <div class="status-row">
+                    <select class="day-status" data-day="fri">
+                        <option value="normal">일반</option>
+                        <option value="amHalf">오전 반차 (4시간)</option>
+                        <option value="pmHalf">오후 반차 (4시간)</option>
+                        <option value="annual">연차 (08:00~17:00)</option>
+                    </select>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label>출근시간</label>
+                        <input type="text" class="start-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="fri">
+                        <div class="time-display" id="fri-start-display"></div>
+                    </div>
+                    <div class="time-group">
+                        <label>퇴근시간</label>
+                        <input type="text" class="end-time" placeholder="00 : 00" maxlength="4" inputmode="numeric" pattern="[0-9]*" data-day="fri">
+                        <div class="time-display" id="fri-end-display"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="clear-btn" onclick="clearAll()">초기화</button>
+        </div>
+
+        <div style="text-align:center; margin-top:20px; color:#777; font-size:0.85em;">
+            Made by JangInseok
+        </div>
+    </div>
+
+    <script>
+        const days = ['mon', 'tue', 'wed', 'thu', 'fri'];
+        const TARGET_HOURS = 40; // 주 40시간
+
+        // 상태별 자동 시간 설정
+        const STATUS_PRESET = {
+            normal: null,
+            // 반차는 4시간 고정 (점심 제외 없음)
+            amHalf: { start: '08 : 00', end: '12 : 00', minutes: 4 * 60 },
+            pmHalf: { start: '13 : 00', end: '17 : 00', minutes: 4 * 60 },
+            // 연차는 08~17 이지만 점심 1시간 제외 → 8시간 처리
+            annual: { start: '08 : 00', end: '17 : 00', minutes: 8 * 60 }
+        };
+
+        // 네 자리 숫자를 "00 : 00" 형식으로 변환
+        function formatTime(input) {
+            if (!input) return '';
+            const digits = input.replace(/[^0-9]/g, '');
+            if (digits.length !== 4) return '';
+            const hours = digits.substring(0, 2);
+            const minutes = digits.substring(2, 4);
+            
+            // 유효성 검사
+            const h = parseInt(hours, 10);
+            const m = parseInt(minutes, 10);
+            if (h < 0 || h > 23 || m < 0 || m > 59) return '';
+            
+            return `${hours} : ${minutes}`;
+        }
+
+        // 입력값을 분으로 변환 (공백/콜론 포함 허용)
+        function timeToMinutes(raw) {
+            if (!raw) return 0;
+            const digits = raw.replace(/[^0-9]/g, '');
+            if (digits.length !== 4) return 0;
+            const hours = parseInt(digits.substring(0, 2), 10);
+            const minutes = parseInt(digits.substring(2, 4), 10);
+            return hours * 60 + minutes;
+        }
+
+        // 분을 시간:분 형식으로 변환
+        function minutesToTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours}시간 ${mins}분`;
+        }
+
+        // 일일 근무시간 계산
+        function calculateDailyHours(day) {
+            const startInput = document.querySelector(`.start-time[data-day="${day}"]`);
+            const endInput = document.querySelector(`.end-time[data-day="${day}"]`);
+            const statusSelect = document.querySelector(`.day-status[data-day="${day}"]`);
+            const startDisplay = document.getElementById(`${day}-start-display`);
+            const endDisplay = document.getElementById(`${day}-end-display`);
+            const hoursDisplay = document.getElementById(`${day}-hours`);
+
+            const status = statusSelect ? statusSelect.value : 'normal';
+            const preset = STATUS_PRESET[status];
+
+            // 상태 프리셋 우선 적용
+            if (preset) {
+                startInput.value = preset.start;
+                endInput.value = preset.end;
+                startDisplay.textContent = preset.start;
+                endDisplay.textContent = preset.end;
+                hoursDisplay.textContent = minutesToTime(preset.minutes);
+                return preset.minutes;
+            }
+
+            const startTime = formatTime(startInput.value.replace(/[^0-9]/g, ''));
+            const endTime = formatTime(endInput.value.replace(/[^0-9]/g, ''));
+
+            startDisplay.textContent = startTime || '';
+            endDisplay.textContent = endTime || '';
+
+            if (startTime && endTime) {
+                let startMinutes = timeToMinutes(startTime);
+                let endMinutes = timeToMinutes(endTime);
+
+                // 자정을 넘어가는 경우 처리
+                if (endMinutes < startMinutes) {
+                    endMinutes += 24 * 60; // 다음날로
+                }
+
+                let workMinutes = endMinutes - startMinutes;
+                // 일반 근무(normal)일 때는 점심 1시간 자동 제외
+                if (status === 'normal' && workMinutes >= 60) {
+                    workMinutes -= 60;
+                }
+                hoursDisplay.textContent = minutesToTime(workMinutes);
+                return workMinutes;
+            } else {
+                hoursDisplay.textContent = '0시간 0분';
+                return 0;
+            }
+        }
+
+        // 전체 시간 계산 및 업데이트
+        function calculateHours() {
+            let totalMinutes = 0;
+
+            days.forEach(day => {
+                totalMinutes += calculateDailyHours(day);
+            });
+
+            const totalHours = Math.floor(totalMinutes / 60);
+            const totalMins = totalMinutes % 60;
+            document.getElementById('totalHours').textContent = `${totalHours}시간 ${totalMins}분`;
+
+            const targetMinutes = TARGET_HOURS * 60;
+            const remainingMinutes = targetMinutes - totalMinutes;
+
+            const remainingHours = document.getElementById('remainingHours');
+            const remainingLabel = document.getElementById('remainingLabel');
+
+            if (remainingMinutes > 0) {
+                remainingLabel.textContent = '부족한 시간';
+                remainingHours.className = 'summary-value deficit-hours';
+                remainingHours.textContent = minutesToTime(remainingMinutes);
+            } else if (remainingMinutes < 0) {
+                remainingLabel.textContent = '초과한 시간';
+                remainingHours.className = 'summary-value';
+                remainingHours.textContent = minutesToTime(Math.abs(remainingMinutes));
+            } else {
+                remainingLabel.textContent = '부족한 시간';
+                remainingHours.className = 'summary-value total-hours';
+                remainingHours.textContent = '0시간 0분';
+            }
+        }
+
+        // 전체 초기화
+        function clearAll() {
+            if (confirm('모든 입력을 초기화하시겠습니까?')) {
+                document.querySelectorAll('.start-time, .end-time').forEach(input => {
+                    input.value = '';
+                });
+                document.querySelectorAll('.day-status').forEach(sel => sel.value = 'normal');
+                document.querySelectorAll('.time-display').forEach(display => {
+                    display.textContent = '';
+                });
+                document.querySelectorAll('.daily-hours').forEach(display => {
+                    display.textContent = '0시간 0분';
+                });
+                document.getElementById('totalHours').textContent = '0시간 0분';
+                document.getElementById('remainingHours').textContent = '40시간 0분';
+                document.getElementById('remainingLabel').textContent = '부족한 시간';
+                document.getElementById('remainingHours').className = 'summary-value deficit-hours';
+            }
+        }
+
+        // 입력 이벤트 리스너 추가
+        document.addEventListener('DOMContentLoaded', function() {
+            // 숫자만 입력 가능하도록
+            document.querySelectorAll('input[type="text"]').forEach(input => {
+                input.addEventListener('input', function(e) {
+                    // 숫자만 허용하고 4자리까지만 유지
+                    const digits = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+                    this.value = digits;
+                    
+                    // 입력 시 자동 계산 (4자리 입력되면 즉시 계산)
+                    if (digits.length === 4) {
+                        // 포맷 적용
+                        const formatted = formatTime(digits);
+                        if (formatted) {
+                            this.value = formatted;
+                        }
+                        setTimeout(() => calculateHours(), 50);
+                    }
+                });
+
+                input.addEventListener('blur', function() {
+                    // blur 시에도 포맷 적용
+                    const digits = this.value.replace(/[^0-9]/g, '');
+                    if (digits.length === 4) {
+                        const formatted = formatTime(digits);
+                        if (formatted) {
+                            this.value = formatted;
+                        }
+                    }
+                    calculateHours();
+                });
+
+                // 모바일에서 키보드 완료 버튼 처리
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        this.blur();
+                    }
+                });
+            });
+
+            // 상태 선택 변경 시 즉시 반영
+            document.querySelectorAll('.day-status').forEach(select => {
+                select.addEventListener('change', () => {
+                    calculateHours();
+                });
+            });
+
+            // 초기 계산
+            calculateHours();
+        });
+    </script>
+</body>
+</html>
